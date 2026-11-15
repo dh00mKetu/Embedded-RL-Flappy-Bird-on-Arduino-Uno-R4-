@@ -13,33 +13,41 @@ class flappyEnv:
 
 
     def reset(self):
+        self.GameOver=False
         self.bird_row=3
         self.wall_col=11
         self.hole_tag=self.rng.integers(0,6)
-        return (self.bird_row, self.hole_tag, (self.wall_col - self.bird_column))
+        return (self.bird_row, self.hole_tag, (self.wall_col - self.bird_col))
 
 
     def step(self,action):
+        if (self.GameOver==True):
+                    Reward= -10
+        else:
+                    Reward= 10
+
         if (action == 1):
             self.bird_row-=1
         if (action == 0):
             self.bird_row+=1
-        if (self.bird_row<0):
+        if (self.bird_row<0): #clamps on both ends of the matrix
             self.bird_row=0
         if (self.bird_row>7):
             self.bird_row=7
         self.wall_col-=1
+
         if (self.wall_col<0):
             self.wall_col=11
             self.hole_tag = self.rng.integers(0, 6)
-        done = False
-        if (self.bird_column==self.wall_col):
+        
+        if 
+        if (self.bird_col==self.wall_col):
             if (self.hole_tag<=self.bird_row<(self.hole_tag+self.hole_size)):
-                done = False
+                self.GameOver = False
             else:
-                done = True
-        if (done):
-            Reward= -1
-        else:
-            Reward= 1
-        return ((self.bird_row, self.hole_tag, (self.wall_col - self.bird_column)),Reward,done)
+                self.GameOver = True
+        
+        
+
+        state = self.bird_row, self.hole_tag, (self.wall_col - self.bird_col)
+        return (state,Reward,self.GameOver)
