@@ -1,5 +1,5 @@
 import numpy as np
-class flappyEnv:
+class flappyEnv:#executesaction and simulates the game(in agent's mind)
     def __init__(self):
 #describing the world(all constants at once)
 #with each passing tick, the world moves one column to left, and the gravity here naturally pulls the bird down one column,
@@ -21,6 +21,7 @@ class flappyEnv:
         self.reward_survive_tick=0.1
         self.reward_collision=-1
         self.rng=np.random.default_rng()
+        
 
 
     def reset(self):
@@ -66,7 +67,7 @@ class flappyEnv:
         
         
         state = self.bird_row, self.hole_tag, (self.wall_col - self.bird_col)#self.wall_col - self.bird_col= wall_distance_from bird
-        return (state,self.reward,self.GameOver)
+        return (state,self.reward,self.GameOver)#this is the next state we receive from the environment
 
 env = flappyEnv()
 print("Initial:", env.reset())
@@ -84,4 +85,31 @@ for i in range(10):
     if done == True:
         break
 #coding the agent's brain
+#the epsilon greedy function
+class QlearningAgent:#chooses action and updates the Q table
+    def __init__(self):
+        self.epsilon=1.00
+        self.epsilon_decay=0.997
+        self.q_table=np.zeros((8,6,6,2))
+        self.alpha= 0.2#learning rate
+        self.gamma= 0.9#discount factor
     
+    def choose_action(self,state):
+        random_value=np.random.rand()
+        if (random_value<self.epsilon):
+            return (np.random.choice([0,1]))
+        else:
+            bird_row,hole_tag,distance_to_next_wall = state
+            return (np.argmax(self.q_table[bird_row,hole_tag,(distance_to_next_wall-1)]))
+
+    def update(self, state, action, reward, next_state, done):
+        bird_row,hole_tag,distance_to_next_wall=state
+        old_q=self.q_table[bird_row,hole_tag,(distance_to_next_wall-1),action]
+        if done ==True:
+            max_future_q=0
+        else:
+            next_bird_row,next_hole_tag,_next_distance_to_next_wall=next_state
+            max_future_q= np.max(self.q_table[next_bird_row,next_hole_tag,_next_distance_to_next_wall-1])
+
+        new_q=old_q+self.alpha*(reward+self.gamma*(max_future_q)-old_q)
+        self.q_table[bird_row,hole_tag,(distance_to_next_wall-1),action]=new_q
