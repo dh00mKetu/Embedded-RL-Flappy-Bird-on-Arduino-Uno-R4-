@@ -69,21 +69,7 @@ class flappyEnv:#executesaction and simulates the game(in agent's mind)
         state = self.bird_row, self.hole_tag, (self.wall_col - self.bird_col)#self.wall_col - self.bird_col= wall_distance_from bird
         return (state,self.reward,self.GameOver)#this is the next state we receive from the environment
 
-env = flappyEnv()
-print("Initial:", env.reset())
 
-for i in range(10):
-    state, reward, done = env.step(1)
-    
-    print(
-        "Tick:", i + 1,
-        "Bird:", env.bird_row,
-        "Hole:", env.hole_tag,
-        "Wall:", env.wall_col,
-        "Reward:", reward,
-        "Done:", done)
-    if done == True:
-        break
 #coding the agent's brain
 #the epsilon greedy function
 class QlearningAgent:#chooses action and updates the Q table
@@ -93,6 +79,7 @@ class QlearningAgent:#chooses action and updates the Q table
         self.q_table=np.zeros((8,6,6,2))
         self.alpha= 0.2#learning rate
         self.gamma= 0.9#discount factor
+        
     
     def choose_action(self,state):
         random_value=np.random.rand()
@@ -113,3 +100,28 @@ class QlearningAgent:#chooses action and updates the Q table
 
         new_q=old_q+self.alpha*(reward+self.gamma*(max_future_q)-old_q)
         self.q_table[bird_row,hole_tag,(distance_to_next_wall-1),action]=new_q
+
+        
+# the training loop
+env=flappyEnv()
+agent=QlearningAgent()
+performance_tracker=np.empty((1000,3))#empty 2d array to store our performance and update it
+for episode in range(1000):
+    total_reward=0
+    old_state=env.reset()
+    for tick in range (1000):
+        action_chosen=agent.choose_action(old_state)
+        new_state,reward,done=env.step(action_chosen)
+        agent.update(old_state,action_chosen,reward,new_state,done)
+        total_reward+=reward
+        if (done ==True):
+            break
+        old_state=new_state
+        #Performance Tracking
+    performance_tracker[episode]=(tick+1,total_reward,agent.epsilon)
+    #epsilon decay after each episode
+    agent.epsilon=agent.epsilon*agent.epsilon_decay
+
+print(performance_tracker[:10])
+print(performance_tracker[-10:])
+print(agent.epsilon)
