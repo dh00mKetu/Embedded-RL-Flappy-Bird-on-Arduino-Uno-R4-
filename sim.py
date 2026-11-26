@@ -105,7 +105,7 @@ class QlearningAgent:#chooses action and updates the Q table
 # the training loop
 env=flappyEnv()
 agent=QlearningAgent()
-performance_tracker=np.empty((1000,3))#empty 2d array to store our performance and update it
+performance_tracker=np.empty((1000,3))#empty 2d array to store our performance and update it, it holds our states, actions and q values
 for episode in range(1000):
     total_reward=0
     old_state=env.reset()
@@ -122,6 +122,28 @@ for episode in range(1000):
     #epsilon decay after each episode
     agent.epsilon=agent.epsilon*agent.epsilon_decay
 
-print(performance_tracker[:10])
-print(performance_tracker[-10:])
-print(agent.epsilon)
+#print(performance_tracker[:10])
+#print(performance_tracker[-10:])
+#print(agent.epsilon)
+
+#the evaluation loop
+eval_performance_tracker=np.empty((100,3))
+agent.epsilon=0
+for episode in range(100):
+    eval_total_reward=0
+    eval_old_state=env.reset()
+    for tick in range(1000):
+        eval_action_chosen=agent.choose_action(eval_old_state)
+        eval_new_state,eval_reward,done=env.step(eval_action_chosen)
+        eval_total_reward+=eval_reward
+        if (done ==True):
+            break
+        eval_old_state=eval_new_state
+        #Performance Tracking
+    eval_performance_tracker[episode]=(tick+1,eval_total_reward,0)
+
+print(eval_performance_tracker[:10])
+print(eval_performance_tracker[-10:])
+
+np.save("training_data",performance_tracker)
+np.save("evaluation_data",eval_performance_tracker)
