@@ -122,11 +122,8 @@ for episode in range(1000):
     #epsilon decay after each episode
     agent.epsilon=agent.epsilon*agent.epsilon_decay
 
-#print(performance_tracker[:10])
-#print(performance_tracker[-10:])
-#print(agent.epsilon)
 
-#the evaluation loop
+#the evaluation loop for trained agent
 eval_performance_tracker=np.empty((100,3))
 agent.epsilon=0
 for episode in range(100):
@@ -140,10 +137,26 @@ for episode in range(100):
             break
         eval_old_state=eval_new_state
         #Performance Tracking
-    eval_performance_tracker[episode]=(tick+1,eval_total_reward,0)
+    eval_performance_tracker[episode]=(tick+1,eval_total_reward,agent.epsilon)
 
-print(eval_performance_tracker[:10])
-print(eval_performance_tracker[-10:])
+#the evaluation loop for random agent
+rand_eval_performance_tracker=np.empty((100,3))
+agent.epsilon=1
+for episode in range(100):
+    rand_eval_total_reward=0
+    rand_eval_old_state=env.reset()
+    for tick in range(1000):
+        rand_eval_action_chosen=agent.choose_action(rand_eval_old_state)
+        rand_eval_new_state,rand_eval_reward,done=env.step(rand_eval_action_chosen)
+        rand_eval_total_reward+=rand_eval_reward
+        if (done ==True):
+            break
+        rand_eval_old_state=rand_eval_new_state
+        #Performance Tracking
+    rand_eval_performance_tracker[episode]=(tick+1,rand_eval_total_reward,agent.epsilon)
+
 
 np.save("training_data",performance_tracker)
 np.save("evaluation_data",eval_performance_tracker)
+np.save("rand_evaluation_data",rand_eval_performance_tracker)
+np.save("q_table",agent.q_table)
