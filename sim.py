@@ -1,5 +1,5 @@
 import numpy as np
-class flappyEnv:#executesaction and simulates the game(in agent's mind)
+class flappyEnv:#executes action and simulates the game(in agent's mind)
     def __init__(self):
 #describing the world(all constants at once)
 #with each passing tick, the world moves one column to left, and the gravity here naturally pulls the bird down one column,
@@ -64,7 +64,7 @@ class flappyEnv:#executesaction and simulates the game(in agent's mind)
                     self.GameOver = True
                     self.reward=self.reward_collision
         
-        
+    
         
         state = self.bird_row, self.hole_tag, (self.wall_col - self.bird_col)#self.wall_col - self.bird_col= wall_distance_from bird
         return (state,self.reward,self.GameOver)#this is the next state we receive from the environment
@@ -101,62 +101,62 @@ class QlearningAgent:#chooses action and updates the Q table
         new_q=old_q+self.alpha*(reward+self.gamma*(max_future_q)-old_q)
         self.q_table[bird_row,hole_tag,(distance_to_next_wall-1),action]=new_q
 
-        
-# the training loop
-env=flappyEnv()
-agent=QlearningAgent()
-performance_tracker=np.empty((1000,3))#empty 2d array to store our performance and update it, it holds our states, actions and q values
-for episode in range(1000):
-    total_reward=0
-    old_state=env.reset()
-    for tick in range (1000):
-        action_chosen=agent.choose_action(old_state)
-        new_state,reward,done=env.step(action_chosen)
-        agent.update(old_state,action_chosen,reward,new_state,done)
-        total_reward+=reward
-        if (done ==True):
-            break
-        old_state=new_state
-        #Performance Tracking
-    performance_tracker[episode]=(tick+1,total_reward,agent.epsilon)
-    #epsilon decay after each episode
-    agent.epsilon=agent.epsilon*agent.epsilon_decay
+if __name__== "__main__":        
+    # the training loop
+    env=flappyEnv()
+    agent=QlearningAgent()
+    performance_tracker=np.empty((1000,3))#empty 2d array to store our performance and update it, it holds our states, actions and q values
+    for episode in range(1000):
+        total_reward=0
+        old_state=env.reset()
+        for tick in range (1000):
+            action_chosen=agent.choose_action(old_state)
+            new_state,reward,done=env.step(action_chosen)
+            agent.update(old_state,action_chosen,reward,new_state,done)
+            total_reward+=reward
+            if (done ==True):
+                break
+            old_state=new_state
+            #Performance Tracking
+        performance_tracker[episode]=(tick+1,total_reward,agent.epsilon)
+        #epsilon decay after each episode
+        agent.epsilon=agent.epsilon*agent.epsilon_decay
 
 
-#the evaluation loop for trained agent
-eval_performance_tracker=np.empty((100,3))
-agent.epsilon=0
-for episode in range(100):
-    eval_total_reward=0
-    eval_old_state=env.reset()
-    for tick in range(1000):
-        eval_action_chosen=agent.choose_action(eval_old_state)
-        eval_new_state,eval_reward,done=env.step(eval_action_chosen)
-        eval_total_reward+=eval_reward
-        if (done ==True):
-            break
-        eval_old_state=eval_new_state
-        #Performance Tracking
-    eval_performance_tracker[episode]=(tick+1,eval_total_reward,agent.epsilon)
+    #the evaluation loop for trained agent
+    eval_performance_tracker=np.empty((100,3))
+    agent.epsilon=0
+    for episode in range(100):
+        eval_total_reward=0
+        eval_old_state=env.reset()
+        for tick in range(1000):
+            eval_action_chosen=agent.choose_action(eval_old_state)
+            eval_new_state,eval_reward,done=env.step(eval_action_chosen)
+            eval_total_reward+=eval_reward
+            if (done ==True):
+                break
+            eval_old_state=eval_new_state
+            #Performance Tracking
+        eval_performance_tracker[episode]=(tick+1,eval_total_reward,agent.epsilon)
 
-#the evaluation loop for random agent
-rand_eval_performance_tracker=np.empty((100,3))
-agent.epsilon=1
-for episode in range(100):
-    rand_eval_total_reward=0
-    rand_eval_old_state=env.reset()
-    for tick in range(1000):
-        rand_eval_action_chosen=agent.choose_action(rand_eval_old_state)
-        rand_eval_new_state,rand_eval_reward,done=env.step(rand_eval_action_chosen)
-        rand_eval_total_reward+=rand_eval_reward
-        if (done ==True):
-            break
-        rand_eval_old_state=rand_eval_new_state
-        #Performance Tracking
-    rand_eval_performance_tracker[episode]=(tick+1,rand_eval_total_reward,agent.epsilon)
+    #the evaluation loop for random agent
+    rand_eval_performance_tracker=np.empty((100,3))
+    agent.epsilon=1
+    for episode in range(100):
+        rand_eval_total_reward=0
+        rand_eval_old_state=env.reset()
+        for tick in range(1000):
+            rand_eval_action_chosen=agent.choose_action(rand_eval_old_state)
+            rand_eval_new_state,rand_eval_reward,done=env.step(rand_eval_action_chosen)
+            rand_eval_total_reward+=rand_eval_reward
+            if (done ==True):
+                break
+            rand_eval_old_state=rand_eval_new_state
+            #Performance Tracking
+        rand_eval_performance_tracker[episode]=(tick+1,rand_eval_total_reward,agent.epsilon)
 
 
-np.save("training_data",performance_tracker)
-np.save("evaluation_data",eval_performance_tracker)
-np.save("rand_evaluation_data",rand_eval_performance_tracker)
-np.save("q_table",agent.q_table)
+    np.save("training_data",performance_tracker)
+    np.save("evaluation_data",eval_performance_tracker)
+    np.save("rand_evaluation_data",rand_eval_performance_tracker)
+    np.save("q_table",agent.q_table)
