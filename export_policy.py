@@ -48,3 +48,10 @@ else:
         file.write("#include <stdint.h>\n")
         file.write(f"const uint8_t policy[36] = {{{joined_string_packed_flat_pref_action_state_array_8bit}}};")
 
+
+string_actions=[str(item) for item in flat_pref_action_state_array_8bit]
+join_actions="\n".join(string_actions)
+
+with open("reference_actions.txt","w") as file:
+    file.write(join_actions + "\n")
+        
