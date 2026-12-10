@@ -1,1 +1,25 @@
+# Python virtual environments
 flappy_env/
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Compiled C++ binaries
+/env_test
+/evaluate
+/policy_test
+*.o
+*.out
+*.exe
+
+# Arduino build artifacts
+build/
+*.elf
+*.hex
+*.bin
+
+# Editor settings
+.vscode/
