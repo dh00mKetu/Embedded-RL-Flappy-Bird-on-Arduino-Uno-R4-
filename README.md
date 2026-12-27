@@ -6,11 +6,9 @@ The project explores reinforcement learning, memory-efficient policy representat
 
 ## Hardware Demonstration
 
-The trained Q-learning agent running autonomously on the
-Arduino Uno R4's 8×12 LED matrix using a 36-byte bit-packed
-greedy policy.
+[![Watch the hardware demonstration](https://img.youtube.com/vi/MccirRwJofw/hqdefault.jpg)](https://www.youtube.com/watch?v=MccirRwJofw)
 
-[▶ Watch the hardware demonstration](assets/flappy_hq.mp4)
+*Click the thumbnail to watch the trained agent running on Arduino.*
 
 
 ## Key Results
