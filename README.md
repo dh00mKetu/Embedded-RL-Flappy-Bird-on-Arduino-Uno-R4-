@@ -4,6 +4,15 @@ An end-to-end reinforcement learning project implementing a tabular Q-learning a
 
 The project explores reinforcement learning, memory-efficient policy representation, cross-language verification and embedded inference.
 
+## Hardware Demonstration
+
+The trained Q-learning agent running autonomously on the
+Arduino Uno R4's 8×12 LED matrix using a 36-byte bit-packed
+greedy policy.
+
+[▶ Watch the hardware demonstration](assets/flappy_hq.mp4)
+
+
 ## Key Results
 
 | Metric | Result |
